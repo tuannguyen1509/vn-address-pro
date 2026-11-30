@@ -1,6 +1,6 @@
 # VN Address Pro — Checklist bàn giao
 
-> Rà soát ngày **30/11/2026**. Mã nguồn và bản cài trên `localhost:8080` đều ở **2.0.9**. Gói này gồm bản vá nạp bản dịch của WPForms Lite từ 2.0.8 và bản sửa ca kiểm thử chuyển locale trong quản trị. Phase 1–12 đã hoàn thành và kết quả kiểm thử trình duyệt của 2.0.7 được ghi trong mục 9.
+> Rà soát ngày **30/11/2026**. Mã nguồn và bản cài trên `localhost:8080` đều ở **2.0.9**. Gói cài đã được phát hành trên GitHub. Gói này gồm bản vá nạp bản dịch của WPForms Lite từ 2.0.8 và bản sửa ca kiểm thử chuyển locale trong quản trị. Phase 1–12 đã hoàn thành và kết quả kiểm thử trình duyệt của 2.0.7 được ghi trong mục 9. [Release v2.0.9](https://github.com/tuannguyen1509/vn-address-pro/releases/tag/v2.0.9).
 
 ## 1. Đọc nhanh trước khi code lại
 
@@ -172,7 +172,7 @@ Không đánh dấu các mục này là “chưa code module”. Implementation 
 - [x] Cài lại ZIP 2.0.7 trên `localhost:8080`. Đối chiếu ba giá trị phiên bản, SHA-256 từng file và dữ liệu trước/sau. Bốn endpoint REST đều trả HTTP 200.
 - [x] Chạy lại 18 đối chiếu REST v1 và 25 ca kiểm thử PHP cho CSS, checkout thu gọn và VAT ở Classic/Block.
 - [x] Chạy lại Classic, Checkout Block và gửi form có trường địa chỉ bằng Chromium. Đã đối chiếu đơn trong database QA, nội dung mail được chặn, console trình duyệt và log `WP_DEBUG`.
-- [ ] Push, tag và publish theo quyết định phát hành riêng.
+- [x] Đối chiếu mã nguồn trên `origin/main`, push tag `v2.0.9` và xác minh release công khai cùng ZIP đính kèm.
 
 ### Kết quả ngày 30/11/2026
 
@@ -215,6 +215,13 @@ Browser không có lỗi console ngoài lỗi thanh toán giả lập đã đư�
 - [x] Đối chiếu dataset, dữ liệu địa chỉ khách hàng và cấu hình đã lưu trước/sau. Dataset vẫn ở phiên bản `20261021034454` với 34 tỉnh/thành phố và 3.321 phường/xã/đặc khu. Phép kiểm tra bootstrap ghi nhận 0 cảnh báo nạp bản dịch sớm của `vn-address-pro`.
 - [x] Cập nhật [README](../README.md) với giới thiệu, yêu cầu, cài đặt, WooCommerce, biểu mẫu, shortcode/PHP, REST v1 và quy trình xử lý dữ liệu cũ.
 
+### Phát hành v2.0.9 trên GitHub ngày 30/11/2026
+
+- [x] Chạy kiểm thử từ đúng gói đã cài trên 8080. `PresentationTest.php` đạt 14/14 ở cả `en_US` và `vi`, phần thiết lập quản trị đạt 26/26, WPForms Lite đạt 22/22, bộ Foundation và kiểm tra cú pháp PHP/JavaScript đều đạt.
+- [x] Đối chiếu dữ liệu local qua 4 endpoint với 0 lượt HTTP ra nguồn ngoài. Bộ 18 ca hợp đồng REST v1 đạt trên QA `en_US`, cùng locale với fixture. Trên QA `vi`, thông báo WordPress khi thiếu tham số hiển thị bằng tiếng Việt với cùng HTTP 400 và mã lỗi.
+- [x] Tag `v2.0.9` trỏ tới commit `3c865d9` đã có trên `origin/main`. Nội dung 117 file trong ZIP được đối chiếu với commit, khác biệt chỉ ở kiểu xuống dòng của ba file văn bản. [Commit phát hành](https://github.com/tuannguyen1509/vn-address-pro/commit/3c865d932d9e71f5eabc310f155e92c1688ad23a).
+- [x] GitHub Release công khai có gói `vn-address-pro-2.0.9.zip` dung lượng 234.287 byte. ZIP tải lại từ GitHub có SHA-256 `a0c5f40e489ca3f7053202fc516aa7300a8c3980cb481ac4e5adbd55c34b0e4e`, trùng với gói đã kiểm thử. [Release v2.0.9](https://github.com/tuannguyen1509/vn-address-pro/releases/tag/v2.0.9) · [Tải ZIP](https://github.com/tuannguyen1509/vn-address-pro/releases/download/v2.0.9/vn-address-pro-2.0.9.zip).
+
 ## 10. Những contract phải giữ khi tiếp tục
 
 - [x] Core độc lập theme; Woo và form plugins là integration tùy chọn.
@@ -252,9 +259,9 @@ REST fixture SHA-256 ở mốc Phase 12:
 | Migration/rollback foundation | `src/Migration/`, `docs/legacy-migration.md`, `docs/address-normalization.md` |
 | Test setup/lệnh chạy | `tests/README.md`, các `docs/phase*-validation.md` |
 
-## 12. Bước tiếp theo đề xuất
+## 12. Mốc phát hành
 
-**Chốt phạm vi phát hành.** Dùng gói 2.0.9 và SHA-256 ghi ở mục 9 để đối chiếu khi phát hành.
+Dùng tag `v2.0.9` và SHA-256 ghi ở mục 9 để đối chiếu gói cài khi cần. [Release v2.0.9](https://github.com/tuannguyen1509/vn-address-pro/releases/tag/v2.0.9).
 
 ## 13. Cách cập nhật ghi chú về sau
 
