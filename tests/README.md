@@ -29,6 +29,8 @@ php wp-content/plugins/vn-address-pro/tests/RequirementsTest.php
 
 For live smoke tests, call all four routes over HTTP on the test site. Enable `WP_DEBUG` and `WP_DEBUG_LOG`, inspect `wp-content/debug.log`, and verify the Plugins admin row shows VN Address Pro / Tunlamweb. Repeat lifecycle and contract checks without WooCommerce; with WooCommerce installed only verify coexistence, since no integration exists yet.
 
+With WPForms Lite active, run `wp --require=wp-content/plugins/vn-address-pro/tests/WPForms/BootstrapTest.php eval-file wp-content/plugins/vn-address-pro/tests/WPForms/IntegrationTest.php`. The bootstrap guard fails if the address field registers before `init` or triggers an early translation notice for `vn-address-pro`.
+
 ## Phase 2 core checks
 
 `Unit/CoreTest.php` runs 42 named checks for Normalizer, Search, Validator, AddressService, ProvinceOpenApiProvider, AddressCache, HttpClient, v1 error mapping and direct legacy calls. It uses mocked provider/cache/HTTP implementations; a `pre_http_request` filter intercepts every outbound request, so the test suite does not need internet. Cache adapter checks use the real WordPress Transients API. PHP warnings/notices during test execution become test failures. The temporary `vnap_unit_cache` key is also restored after the suite.

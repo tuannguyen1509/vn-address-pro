@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.9 — 2026-11-30
+
+- Fix the admin presentation test to switch the WordPress request locale from Vietnamese to English and verify the English fallback.
+
+## 2.0.8 — 2026-11-30
+
+- Register the WPForms Lite address field on WordPress `init` after the plugin text domain is registered, preventing early translation notices while preserving builder and submission support.
+
 ## 2.0.7 — 2026-11-17
 
 - Add opt-in frontend CSS, independent compact checkout and optional invoice-request preferences.

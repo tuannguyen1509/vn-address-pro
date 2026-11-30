@@ -16,6 +16,14 @@ final class WPFormsIntegration implements FormAdapterInterface {
     public function boot(): void {
         if ( $this->booted || ! $this->is_available() ) { return; }
         $this->booted = true;
-        new AddressField();
+
+        // Wait for WordPress translations before the field constructor translates its label.
+        if ( did_action( 'init' ) ) {
+            new AddressField();
+            return;
+        }
+        add_action( 'init', static function (): void {
+            new AddressField();
+        }, 5 );
     }
 }

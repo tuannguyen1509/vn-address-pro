@@ -1,112 +1,103 @@
 # VN Address Pro
 
-Hướng dẫn cho người dùng: [Bắt đầu với 3 mục đơn giản](docs/huong-dan-su-dung.md).
+**VN Address Pro** là plugin WordPress quản lý và cung cấp địa chỉ Việt Nam theo hai cấp **Tỉnh/Thành phố → Phường/Xã/Đặc khu**. Plugin phục vụ cửa hàng WooCommerce, biểu mẫu liên hệ và ứng dụng cần tra cứu địa chỉ qua REST API. Bộ địa chỉ chạy độc lập với theme và hoạt động được trên website chỉ cài WordPress.
 
-## Overview
+**Phiên bản hiện tại** 2.0.9 · **Tác giả** Tunlamweb. [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md) · [Lịch sử thay đổi](CHANGELOG.md) · [Trang tác giả](https://tunlamweb.com)
 
-Current build: **2.0.7** (2026-11-17). Adds [compact checkout, optional VAT requests and opt-in frontend CSS](docs/compact-checkout-vat.md). See [CHANGELOG](CHANGELOG.md). Dataset and REST contract versions remain independent of the plugin version.
+## Tính năng chính
 
-WordPress REST API cho địa chỉ Việt Nam hai cấp: Tỉnh/Thành phố → Phường/Xã/Đặc khu. Tác giả: **Tunlamweb** — [Author URI](https://tunlamweb.com). Plugin độc lập theme, không yêu cầu WooCommerce hoặc form plugin.
-
-## Requirements
-
-- PHP 8.1 trở lên.
-- WordPress 6.3 trở lên.
-- MySQL/MariaDB với InnoDB cho hai bảng địa chỉ và bảng options (để import/metadata rollback cùng nhau).
-- Internet không bắt buộc khi activate hoặc lookup local; cần cho remote fallback, kiểm tra/cập nhật dataset hoặc build snapshot.
-- mbstring không bắt buộc; nếu thiếu, tìm kiếm fallback về `stripos()` có hạn chế với chữ hoa/thường Unicode.
-
-Các hàm REST, Transients và HTTP đang dùng đã có trước WordPress 6.3; bootstrap không thêm API yêu cầu bản cao hơn. Chọn mức hỗ trợ 6.3 vì WordPress xác nhận hỗ trợ đầy đủ PHP 8.1 từ phiên bản này: [PHP 8 support clarification](https://make.wordpress.org/core/2025/04/09/php-8-support-clarification/). Đây là minimum của plugin, không phải khuyến nghị giữ WordPress cũ.
-
-## Current REST API
-
-| Method | Path tương đối với `rest_url('vn-address/v1/')` |
+| Tính năng | Cách sử dụng |
 | --- | --- |
-| GET | `provinces?search=Hà` |
-| GET | `wards?province_code=79&search=Phường` |
-| GET | `province/79` |
-| GET | `health` |
+| **Địa chỉ hai cấp** | Người dùng chọn tỉnh/thành phố, sau đó chọn phường/xã/đặc khu thuộc tỉnh đó. Số nhà và tên đường là phần nhập riêng. |
+| **Tra cứu từ dữ liệu cục bộ** | Kích hoạt plugin để nạp bộ dữ liệu đi kèm vào WordPress. Tra cứu thông thường hoạt động khi bộ dữ liệu cục bộ sẵn sàng, kể cả khi nguồn API ngoài mất kết nối. [Dữ liệu cục bộ](docs/local-dataset.md) |
+| **WooCommerce** | Thêm bộ chọn địa chỉ vào Classic Checkout, Checkout Block, địa chỉ trong My Account và màn hình sửa đơn trong quản trị. [Tích hợp WooCommerce](docs/woocommerce.md) |
+| **Biểu mẫu** | Thêm trường địa chỉ Việt Nam vào Contact Form 7, Fluent Forms hoặc WPForms Lite. [Tích hợp biểu mẫu](docs/form-integrations.md) |
+| **Shortcode và REST API** | Nhúng bộ chọn vào trang WordPress hoặc dùng namespace `vn-address/v1` để tra cứu từ ứng dụng của bạn. [Bộ chọn địa chỉ](docs/frontend-component.md) · [REST v1](docs/rest-v1-contract.md) |
+| **Quản lý dữ liệu** | Kiểm tra và xem thống kê thay đổi trước khi cập nhật, đồng bộ thủ công hoặc theo lịch, kiểm tra tính toàn vẹn và sửa dữ liệu cục bộ khi cần. [Đồng bộ dữ liệu](docs/dataset-sync.md) · [Thống kê thay đổi](docs/dataset-change-summary.md) |
 
-Các API công khai, không yêu cầu đăng nhập. Tìm kiếm substring có phân biệt dấu. Provider, timeout 15 giây, cache raw data 24 giờ và cache keys cũ được giữ nguyên. Xem [REST v1 contract](docs/rest-v1-contract.md) cho response, lỗi và các giới hạn hiện tại.
+Các tích hợp xác thực cặp mã tỉnh/phường ở máy chủ. Mã hành chính phục vụ lưu trữ và xử lý, còn tên địa chỉ được hiển thị trong đơn hàng và thông báo. Địa chỉ khách hàng và đơn hàng đã lưu được giữ nguyên khi nâng cấp plugin hoặc đồng bộ danh sách địa chỉ.
 
-## Installation
+## Yêu cầu
 
-1. Đưa toàn bộ thư mục plugin vào `wp-content/plugins/`, hoặc upload ZIP chứa đầy đủ `src/`, `includes/` và hai JSON files trong `data/`.
-2. Giữ main file `vn-address-api.php`.
-3. Kích hoạt **VN Address Pro** trong trang Plugins.
+- WordPress **6.3+** và PHP **8.1+**.
+- MySQL hoặc MariaDB dùng **InnoDB** cho hai bảng địa chỉ và bảng options của WordPress, để quá trình nhập dữ liệu có thể hoàn tác cùng metadata.
+- Các plugin WooCommerce và biểu mẫu chỉ cần khi sử dụng tích hợp tương ứng. Xem yêu cầu của từng tích hợp ở các mục bên dưới.
+- Internet dùng cho kiểm tra, cập nhật hoặc tra cứu dự phòng từ nguồn API ngoài. Gói dữ liệu đi kèm hỗ trợ kích hoạt và tra cứu cục bộ offline.
+- PHP `mbstring` giúp tìm kiếm Unicode xử lý chữ hoa/thường đầy đủ. Khi thiếu, REST API dùng `stripos()` để tìm kiếm.
 
-Không cần Composer hoặc bước cài dependency. Autoloader nội bộ chỉ load namespace `Tunlamweb\VNAddressPro` từ `src/`.
+## Cài đặt và thiết lập
 
-## Upgrade Notes
+1. Vào **Plugin → Cài mới → Tải plugin lên**, chọn ZIP của VN Address Pro, rồi kích hoạt. Khi cài thủ công qua filesystem, chép cả thư mục plugin vào `wp-content/plugins/` và giữ file chính `vn-address-api.php`. Gói cài đã có mã PHP, tài nguyên giao diện, bản dịch và dữ liệu đi kèm.
+2. Vào **Cài đặt → VN Address → Tổng quan** để xem trạng thái bộ dữ liệu và số lượng tỉnh/phường.
+3. Trong **Thiết lập**, bật hoặc tắt từng tích hợp cần dùng. Với biểu mẫu, thêm trường địa chỉ vào từng form bằng trình dựng gốc của plugin biểu mẫu.
+4. Trong **Nâng cao**, xem trạng thái hệ thống và các công cụ cập nhật, kiểm tra dữ liệu hoặc rà soát dữ liệu cũ. Lịch đồng bộ mặc định tắt. Khi cần, có thể chọn hằng ngày, hằng tuần hoặc hằng tháng.
 
-- Khi nâng cấp bản cũ, giữ **đúng folder đang cài** và file `vn-address-api.php`. Workspace hiện tên `vn-address-pro`; không đổi tên folder của bản đang active chỉ để khớp workspace.
-- Không cài đồng thời bản cũ và bản mới như hai plugin riêng. Tên class và REST namespace được giữ để tương thích; không hỗ trợ hai implementation cùng sở hữu routes.
-- Tên hiển thị mới không làm đổi REST namespace `vn-address/v1`.
-- `/health` cố ý giữ `service: VN Address API 2025+` và `version: 1.0.0` theo contract cũ. Đây là giá trị compatibility của API v1, **không phải version release plugin**. Version plugin lấy từ header qua `VNAP_VERSION`.
-- Release dùng `vnap_version`; schema dùng `VNAP_DB_VERSION`/`vnap_db_version`, dataset dùng `vnap_dataset_version` độc lập. Update Phase 3 lên Phase 4 tự cài local trên `init`, không cần reactivate.
-- Deactivation và việc xóa plugin không tự xóa bảng địa chỉ hoặc metadata. Chưa có opt-in uninstall cleanup; persistent data được giữ lại.
-- Multisite dùng marker riêng từng site, khởi tạo lười khi site chạy `init`; không duyệt toàn network lúc activate.
+Xem thao tác từng màn hình trong [hướng dẫn sử dụng](docs/huong-dan-su-dung.md).
 
-## Development Status
+## Nâng cấp
 
-**Đã tiếp tục phát triển sau Phase 12; bản hiện tại 2.0.7.** Đọc [checklist công việc và ghi chú bàn giao](docs/development-checklist.md) để biết phần đã có và backlog. Các ghi chú tạm ngưng/2.0.0 trong báo cáo phase là trạng thái lịch sử.
+- Dùng ZIP để thay thế bản đang cài, giữ **đúng thư mục plugin và file `vn-address-api.php`** để WordPress nhận diện bản nâng cấp. Với site đã cài dưới tên thư mục khác, giữ nguyên tên đang dùng.
+- Phiên bản plugin lấy từ header qua `VNAP_VERSION` và được lưu trong option `vnap_version`. Phiên bản REST v1, schema cơ sở dữ liệu và bộ dữ liệu có chu kỳ cập nhật riêng.
+- Khi ngừng kích hoạt hoặc gỡ plugin, các bảng dữ liệu và metadata vẫn được giữ lại. Trong multisite, từng site có marker riêng và bộ dữ liệu được khởi tạo khi site đó chạy `init`.
 
-Phase 12 — Fluent Forms Address Adapter, tiếp tục development của version 2.0.0. Class legacy `VN_Address_API_2025`, constants và toàn bộ public methods vẫn tồn tại dưới dạng facade trong `includes/legacy-api.php`; mọi xử lý delegate sang core mới.
+## WooCommerce
 
-Bootstrap: entrypoint → requirements → autoloader → `Plugin::instance()->boot()` → legacy registration → `vnap_loaded`. Textdomain và version check chạy trên `init`. Hook `vnap_loaded` không có arguments, fire đúng một lần sau khi class/API registration callback đã sẵn sàng; routes thực tế được đăng ký tại `rest_api_init`. Integration muốn nghe hook phải đăng ký trước khi plugin boot; plugin tải sau có thể dùng `did_action('vnap_loaded')`.
+Tích hợp địa chỉ hỗ trợ **WooCommerce 8.2+**. Classic dùng shortcode `[woocommerce_checkout]`, còn Checkout Block nạp bộ chọn phường qua hệ thống đăng ký block của WooCommerce. Cả hai hỗ trợ địa chỉ thanh toán và giao hàng độc lập, xác thực khi đặt đơn và lưu mã tỉnh/phường qua WooCommerce CRUD.
 
-Quy ước cho code mới: namespace `Tunlamweb\VNAddressPro`, PHP/options/hooks `vnap_`, CSS `.vnap-`, JavaScript `VNAddressPro`, text domain `vn-address-pro`.
+- Với địa chỉ Việt Nam, tỉnh mang mã state dạng `VN-{code}` và tên phường được lưu dưới dạng có thể đọc trong địa chỉ WooCommerce. Địa chỉ quốc tế dùng các trường và quy tắc gốc của WooCommerce. [Mã tỉnh WooCommerce](docs/woocommerce-state-codes.md)
+- Màn hình sửa đơn hoạt động với cả HPOS và kho lưu đơn kiểu cũ. Đổi địa chỉ tài khoản giữ nguyên bản ghi trong đơn trước đó. Sửa địa chỉ đơn áp dụng vào đơn đang sửa. [My Account](docs/woocommerce-my-account.md) · [Quản trị đơn hàng](docs/woocommerce-order-admin.md)
+- **Checkout thu gọn** và **yêu cầu thông tin VAT** mặc định bật, với công tắc riêng cho từng tính năng. VAT trên Checkout Block cần **WooCommerce 9.9+**. Trường VAT lưu yêu cầu xuất hóa đơn trên đơn hàng. [Checkout thu gọn và VAT](docs/compact-checkout-vat.md)
+- **CSS frontend của plugin** mặc định tắt. Có thể bật trong **Thiết lập → Giao diện và thanh toán** để dùng bố cục đi kèm. Bộ chọn địa chỉ và trường VAT hoạt động độc lập với công tắc CSS. [Bố cục checkout](docs/checkout-layout.md) · [Bố cục biểu mẫu](docs/form-layout.md)
 
-Đã có persistent local database, offline normal lookup, manual/scheduled dataset updates, integrity validation, safe repair/recovery và frontend fields dùng lại được. WooCommerce là module tùy chọn với Classic Checkout, Checkout Block, Store API, My Account address editing và Order Admin trên HPOS/legacy storage. Form integrations đã có Contact Form 7, Fluent Forms và WPForms Lite; Elementor Forms và Gravity Forms chưa triển khai. Xem [tests](tests/README.md) và [changelog](CHANGELOG.md).
+Nếu vùng giao hàng hoặc thuế đang dùng mã tỉnh từ một plugin khác, kiểm tra lại quy tắc trước khi áp dụng mã tỉnh mới. Công cụ cấu hình vận chuyển cho phép xem trước và áp dụng từng mục đã chọn. [Checkout Block](docs/woocommerce-blocks.md) · [Store API](docs/store-api-integration.md) · [Rà cấu hình vận chuyển](docs/shipping-configuration.md)
 
-My Account và Order Admin dùng cùng canonical province/ward metadata với checkout. Khách đổi địa chỉ không sửa đơn cũ; admin chỉnh đơn không tự sửa địa chỉ khách hàng. Snapshot cũ/obsolete được giữ khi không thay lựa chọn hành chính. Xem [My Account](docs/woocommerce-my-account.md), [Order Admin](docs/woocommerce-order-admin.md) và [Phase 9 validation](docs/phase9-validation.md).
+## Biểu mẫu
 
-## WooCommerce Classic Checkout
+| Tích hợp | Yêu cầu và cách thêm trường |
+| --- | --- |
+| **Contact Form 7** | **5.8.1+**. Dùng form-tag `vnap_province`, `vnap_ward` và `vnap_address`. Gắn trường phường với tên trường tỉnh trong cùng form qua tùy chọn `province:`. [Hướng dẫn Contact Form 7](docs/contact-form-7.md) |
+| **Fluent Forms** | **6.2.0+** và WordPress **6.4+**. Chọn hai trường tỉnh/phường trong trình dựng, dùng trường văn bản gốc cho số nhà và tên đường. Tên địa chỉ dùng được trong entry và SmartCodes. [Hướng dẫn Fluent Forms](docs/fluent-forms.md) |
+| **WPForms Lite** | **2.0.3.1+**. Dùng trường **Địa chỉ Việt Nam** để thêm một nhóm tỉnh/phường. Thêm nhiều trường nếu form cần các nhóm độc lập. Phạm vi kiểm thử là biểu mẫu Lite tiêu chuẩn với gửi non-AJAX. [Hướng dẫn WPForms Lite](docs/wpforms.md) |
 
-Module tự bật khi WooCommerce 8.2.0+ active; core vẫn chạy khi Woo không cài hoặc bị deactivate. Đã kiểm thử Woo 8.2.0/PHP 8.1 và Woo 11.2.1/PHP 8.3, với HPOS và legacy order storage. Minimum dựa trên mốc [HPOS ổn định của Woo 8.2](https://developer.woocommerce.com/2023/10/10/woocommerce-8-2-0-released/); không nâng requirements của address core.
+Các form dùng trình xử lý gửi và thông báo gốc của từng plugin biểu mẫu. Tên tỉnh/phường trong thông báo được phân giải từ mã đã xác thực. Xem phạm vi kiểm thử và các trường hợp giới hạn trong [tài liệu tích hợp](docs/form-integrations.md).
 
-Hỗ trợ checkout page cấu hình bằng `[woocommerce_checkout]`, billing/shipping hai cấp, server validation và lưu canonical codes qua Woo CRUD. Province dùng state identifier `VN-{code}`, city giữ tên ward dễ đọc. Lookup checkout dùng local DB, hoạt động khi provider bên ngoài mất kết nối. Non-VN checkout giữ native Woo behavior; postcode/address_2/phone/email không bị xóa.
+## Shortcode và PHP
 
-Checkout Block có ward selector tự xuất hiện qua registry chính thức, billing/shipping độc lập, validation Store API và cùng schema địa chỉ với Classic. Không cần sửa nội dung checkout page hoặc tải toàn bộ wards. Block minimum cũng là Woo 8.2.0 vì dùng customer-update hook được thêm trong phiên bản này. Existing shipping zones/taxes dùng state keys từ plugin khác cần kiểm tra lại; không có tự động migration. Xem [WooCommerce integration](docs/woocommerce.md), [Checkout Block](docs/woocommerce-blocks.md), [Store API](docs/store-api-integration.md), [state code contract](docs/woocommerce-state-codes.md) và [Phase 8 validation](docs/phase8-validation.md).
+Shortcode dưới đây hiển thị bộ chọn địa chỉ khi được thêm vào trang hoặc bài viết.
 
-## Frontend address fields
+```text
+[vn_address_fields]
+```
 
-Thêm `[vn_address_fields]` vào Page/Post, hoặc dùng PHP API trả HTML:
+Trong template PHP, đặt tham số `show_address` để hiển thị thêm ô số nhà và tên đường.
 
 ```php
 echo vnap_render_address_fields( array( 'show_address' => true ) );
 ```
 
-Component có native province/ward selects, địa chỉ chi tiết tùy chọn, hidden display names, preselection và nhiều instance độc lập. Province render phía server; wards tải theo tỉnh qua REST v1 cùng website. Assets chỉ enqueue khi render; không cần jQuery, npm build hoặc browser gọi provider bên ngoài. Không có xử lý submit/lưu form. Consumer phải validate lại codes/quan hệ phía server bằng `AddressService::validate_selection()`.
+Bộ chọn hỗ trợ tìm kiếm không dấu, giá trị chọn sẵn và nhiều nhóm độc lập trên cùng trang. Danh sách phường được tải theo tỉnh qua REST API trên chính website. Khi nhúng vào form tự viết, phần nhận form chịu trách nhiệm xử lý gửi, lưu dữ liệu và xác thực lại cặp mã ở máy chủ. [Tham số shortcode, PHP và sự kiện JavaScript](docs/frontend-component.md)
 
-Xem [frontend component](docs/frontend-component.md) cho shortcode args, PHP/JavaScript API, events, asset timing và accessibility. Kết quả: [Phase 6 validation](docs/phase6-validation.md).
+## REST API v1
 
-## Architecture
+Lấy URL gốc trong WordPress bằng `rest_url( 'vn-address/v1/' )`. Bốn endpoint dưới đây dùng phương thức GET và truy cập công khai.
 
-REST v1 Controller → AddressService → AddressRepositoryInterface → local-first repository → hai bảng địa chỉ theo `$wpdb->prefix`. Local healthy không gọi remote, không đọc JSON dataset và không cần transient/LKG. Search/sort/Normalizer v1 được giữ nguyên. Chỉ khi local unavailable mới dùng remote adapter với reliability Phase 3; mã không tồn tại trong local healthy trả not-found mà không gọi HTTP.
+| Endpoint tương đối | Kết quả |
+| --- | --- |
+| `/provinces?search=Hà` | Danh sách tỉnh/thành phố. Tham số `search` là tùy chọn. |
+| `/wards?province_code=79&search=Phường` | Danh sách phường/xã/đặc khu thuộc mã tỉnh được yêu cầu. |
+| `/province/79` | Chi tiết một tỉnh/thành phố và danh sách phường trực thuộc. |
+| `/health` | Thông tin nhận diện dịch vụ, phiên bản hợp đồng API và mô hình địa chỉ. |
 
-Core trả `array` hoặc `WP_Error` có mã `vnap_`; REST boundary map về schema/lỗi cũ. Validator giữ default của field optional và cách ép mã v1, đồng thời chặn payload sai cấu trúc/kiểu để tránh warning và TypeError. Normalizer giữ `province_code: 0` khi ward thiếu parent, không tự suy ra mã khác.
+Tìm kiếm REST v1 khớp chuỗi con có phân biệt dấu. `/health` giữ `service: VN Address API 2025+` và `version: 1.0.0` theo hợp đồng API hiện hữu. Phiên bản plugin được đọc từ header riêng. [Cấu trúc JSON, tham số và mã lỗi](docs/rest-v1-contract.md)
 
-`Plugin::instance()->address_service()`, `repository()` và `rest_controller()` là API nội bộ tạm thời. Xem [architecture](docs/architecture.md), [local dataset](docs/local-dataset.md) và [database schema](docs/database-schema.md).
+## Rà soát dữ liệu cũ
 
-## Provider resilience
+Trong **Cài đặt → VN Address → Nâng cao**, có luồng **Quét → Xem trước → Áp dụng mục đã chọn** cho khách hàng, đơn hàng hoặc cấu hình vận chuyển. Cập nhật danh sách tỉnh/phường và nâng cấp plugin giữ nguyên các địa chỉ đã lưu. Việc chuyển mã được thực hiện khi quản trị viên chủ động xác nhận trong công cụ tương ứng.
 
-Raw payload từ remote và cache được validate trước khi dùng. Chỉ remote data hợp lệ mới được ghi vào active cache và last-known-good (LKG). Các active keys cũ và TTL mặc định 24 giờ giữ nguyên; LKG mặc định 7 ngày, được dùng khi refresh lỗi hoặc đang bị lock/backoff. Không thêm field báo stale vào REST v1.
+Công cụ địa chỉ cũ phân tích kết quả theo độ tin cậy. Công cụ vận chuyển rà mã tỉnh trong vùng giao hàng và địa chỉ cửa hàng, giữ mức phí, phương thức và thứ tự vùng. Kết quả ghép tên cần được đối chiếu theo phạm vi địa lý trước khi áp dụng. [Địa chỉ cũ và phạm vi chuyển đổi](docs/legacy-migration.md) · [Cấu hình vận chuyển](docs/shipping-configuration.md)
 
-Refresh có lease lock trong bảng options sẵn có, negative cache ngắn cho detail HTTP 404 và failure marker cho lỗi tạm thời. Retry tối đa một lần, chỉ khi lỗi transient đầu tiên kết thúc dưới 0,5 giây và chưa có LKG. Không retry đồng bộ 429 hoặc timeout kéo dài; không sleep trong request.
+## Kiến trúc và bảo trì
 
-Remote fallback vẫn dùng cache có thể bị evict sớm; local repository là nguồn persistent độc lập. Settings → VN Address có bốn tab General, Data, Tools và System Status. Automatic Dataset Updates mặc định Disabled; có thể chọn Daily, Weekly hoặc Monthly (30 ngày). Sync chỉ chạy qua admin action hoặc scheduled job, không chạy trong lookup frontend. Snapshot bundle vẫn được đóng gói theo release; sync cập nhật local DB mà không sửa file bundle.
-
-TTL filters và diagnostics: [cache-reliability.md](docs/cache-reliability.md). Vận hành: [dataset sync](docs/dataset-sync.md), [admin settings](docs/admin-settings.md). Kết quả hiện tại: [Phase 5 validation](docs/phase5-validation.md).
-
-Future Migration Recommendation: chỉ cân nhắc đổi folder/main filename khi có kế hoạch migration đã kiểm chứng bảo toàn activation identity. Phase 1 không rename.
-
-## Explicit legacy migration (Phase 10)
-
-Shipping configuration has a separate optional [scan/preview/selected apply tool](docs/shipping-configuration.md) for legacy province identifiers in Woo zones and the store address. It preserves shipping prices and other merchant settings and does not run automatically. Name-based suggestions require geographic review; they are not a historical boundary crosswalk.
-
-Settings → VN Address → Migration provides bounded customer/order analysis, signed dry-run preview and explicit selected apply. Default: Customers, HIGH only; historical orders receive code enrichment only. No migration runs automatically. Supported Woo is optional; core remains independent. Read [normalization](docs/address-normalization.md), [safety, retention and workflow](docs/legacy-migration.md) and [validation](docs/phase10-validation.md). Rollback data foundation is included; rollback execution, manual resolution, export and historical crosswalks are deferred.
-
-## Form integrations (Phases 11–12)
-
-Contact Form 7 and Fluent Forms provide dependent Province/Ward fields, server-side relationship validation and readable notification values while keeping canonical codes. Both are optional. CF7 tested: 5.8.1–6.2.3. Fluent Forms tested: 6.2.0–6.2.16; its adapter requires WordPress 6.4+ and uses native builder fields, entry formatting and SmartCodes. Use Fluent's native Simple Text for an optional street line. See [form architecture](docs/form-integrations.md), [CF7](docs/contact-form-7.md), [Fluent Forms setup and limits](docs/fluent-forms.md) and [Phase 12 validation](docs/phase12-validation.md). Version 2.0.2 adds an optional combined address field for [WPForms Lite 2.0.3.1+](docs/wpforms.md); Pro is not yet supported. Elementor Forms and Gravity Forms remain planned.
+- REST controller và các tích hợp dùng chung `AddressService` và repository ưu tiên hai bảng địa chỉ theo `$wpdb->prefix`. Khi dữ liệu local không khả dụng, hệ thống dùng adapter dự phòng cùng cache và bản dữ liệu hợp lệ gần nhất. Mã không tồn tại trong dữ liệu local đang hoạt động trả về lỗi tra cứu theo hợp đồng v1. [Kiến trúc](docs/architecture.md) · [Schema database](docs/database-schema.md) · [Cơ chế cache](docs/cache-reliability.md)
+- Bootstrap dùng autoloader nội bộ, tương thích với các lời gọi qua lớp `VN_Address_API_2025`. Hook `vnap_loaded` chạy một lần khi core sẵn sàng, các route được đăng ký tại `rest_api_init`. Text domain và marker phiên bản được xử lý trên `init`. [Kiến trúc bootstrap](docs/architecture.md)
+- Kiểm thử phiên bản, WordPress, WooCommerce, trình duyệt và REST được ghi theo môi trường thực tế. [Hướng dẫn kiểm thử](tests/README.md) · [Checklist bàn giao](docs/development-checklist.md) · [Changelog](CHANGELOG.md)

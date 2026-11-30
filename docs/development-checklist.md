@@ -1,26 +1,13 @@
-# VN Address Pro — Checklist khi tiếp tục phát triển
+# VN Address Pro — Checklist bàn giao
 
-> Cập nhật 05/11/2026 — **2.0.2**: đã bổ sung [WPForms Lite](wpforms.md), tìm kiếm không dấu/mobile cho component và [so sánh dataset trước cập nhật](dataset-change-summary.md). Các mục WPForms bên dưới là backlog lịch sử; Pro/AJAX/popup/repeater vẫn chưa chứng nhận. Giữ nguyên địa chỉ cũ.
-
-> Cập nhật 05/11/2026: phiên bản hiện tại **2.0.1**; phát triển đã tiếp tục theo yêu cầu tác giả. Sau mỗi đợt sửa code phải cập nhật version và changelog theo [AGENTS.md](../AGENTS.md). Những dòng tạm ngưng và version 2.0.0 bên dưới là ghi chú bàn giao lịch sử. Dữ liệu địa chỉ cũ được giữ nguyên; không tiếp tục adapter chuyển mã khách hàng/đơn cũ ở thời điểm này.
-
-> **Dự án đang tạm ngưng code theo yêu cầu của tác giả.**
-> Ngày ghi chú: **27/10/2026**. Mốc hiện tại: **hoàn thành Phase 12**.
-> File này là bàn giao để đọc khi quay lại; không phải yêu cầu tự động triển khai phase tiếp theo.
-
-> Cập nhật 04/11/2026: đã tiếp tục theo yêu cầu của tác giả, bổ sung công cụ chuyển mã tỉnh trong cấu hình vận chuyển/cửa hàng theo scan → preview → selected apply. Xem [phạm vi, giới hạn và kiểm thử riêng](shipping-configuration.md). Các mốc Phase 12 bên dưới là ghi nhận lịch sử, không phải trạng thái của thay đổi mới này. Carrier mapping và historical crosswalk vẫn chưa triển khai.
+> Rà soát ngày **30/11/2026**. Mã nguồn và bản cài trên `localhost:8080` đều ở **2.0.9**. Gói này gồm bản vá nạp bản dịch của WPForms Lite từ 2.0.8 và bản sửa ca kiểm thử chuyển locale trong quản trị. Phase 1–12 đã hoàn thành và kết quả kiểm thử trình duyệt của 2.0.7 được ghi trong mục 9.
 
 ## 1. Đọc nhanh trước khi code lại
 
-- Plugin: **VN Address Pro**, tác giả **Tunlamweb**.
-- Version: **2.0.0 — Unreleased**, chưa coi là bản đã phát hành.
-- Main entrypoint vẫn là `vn-address-api.php`.
-- Commit chức năng cuối: **`950173fa06fb0d6ea69e9c9974da4e748391ef7b`**.
-- Commit message: `feat(forms): add fluent forms address integration`.
-- Phase 1–12 đã hoàn thành theo các báo cáo validation trong `docs/`.
-- Bước tiếp theo đã được đề xuất: **Phase 13 — WPForms Adapter**. Chưa có implementation và chưa có đặc tả Phase 13 được chốt trong source.
-- Khi lập ghi chú này: working tree ban đầu sạch; chỉ đọc source/tài liệu, không chạy lại test và không sửa logic PHP/JS.
-- Kết quả PASS gần nhất được ghi nhận ngày **22/10/2026**. Không hiểu các kết quả cũ là đã kiểm thử với những phiên bản dependency mới hơn sau ngày đó.
+- Plugin **VN Address Pro** do **Tunlamweb** phát triển. Phiên bản **2.0.9** được ghi trong header, đồng thời là nguồn của `VNAP_VERSION`. [Entrypoint](../vn-address-api.php), [changelog](../CHANGELOG.md).
+- Gói 2.0.7 được tạo từ commit `72796bc` ngày **17/11/2026**. Mục 9 ghi kết quả xác minh gói đó, bản vá 2.0.8 và nâng cấp 8080 lên 2.0.9.
+- Báo cáo 2.0.7 ghi nhận kiểm thử checkout thu gọn, CSS và VAT trên WordPress 7.1.3, WooCommerce 11.2.1 và PHP 8.3. Tại mốc bàn giao đã kiểm tra cú pháp 8 file JavaScript. Kết quả PHP, REST và trình duyệt được ghi nhận theo môi trường của từng báo cáo. [Kiểm thử 2.0.7](compact-checkout-vat.md#kiểm-tra).
+- Địa chỉ mới dùng dataset hai cấp Tỉnh/Thành phố → Phường/Xã/Đặc khu. Giữ dữ liệu khách hàng và đơn hàng cũ, tránh chuyển đổi tự động hoặc suy đoán quốc gia. [Quy ước làm việc](../AGENTS.md).
 
 ### Quy ước checkbox
 
@@ -28,7 +15,7 @@
 - `[ ]`: chưa hoàn thành, chưa được chứng nhận hoặc cần thực hiện khi tiếp tục.
 - Các mục **mở rộng tùy chọn** không bắt buộc phải làm hết trước khi release; cần chốt phạm vi release trước.
 
-## 2. Những phần đã làm — không triển khai lại từ đầu
+## 2. Các mốc đã hoàn thành
 
 | Phase | Trạng thái | Nội dung đã có | Tài liệu |
 | --- | --- | --- | --- |
@@ -45,39 +32,35 @@
 | 11 | [x] | Form Integration Foundation và Contact Form 7 adapter | [Forms](form-integrations.md), [CF7](contact-form-7.md), [validation](phase11-validation.md) |
 | 12 | [x] | Fluent Forms native Province/Ward fields, validation, entry/notification formatting, shared lifecycle | [Fluent Forms](fluent-forms.md), [validation](phase12-validation.md) |
 
-**Lưu ý Phase 10:** có migration foundation và apply thật, nhưng **chưa có rollback execution/UI**, manual resolution hay historical mapping đã xác minh. Không đánh đồng “Phase 10 hoàn thành” với “toàn bộ bài toán migration đã hoàn thành”.
+Phase 10 có nền tảng migration và thao tác áp dụng theo bản ghi đã chọn. Phần rollback, xử lý ghép mã thủ công và bảng đối chiếu mã lịch sử vẫn ở mục 6.
 
-## 3. Việc đầu tiên khi quay lại
+| Phiên bản | Trạng thái | Thay đổi sau Phase 12 | Tài liệu |
+| --- | --- | --- | --- |
+| 2.0.1 | [x] | Quét, xem trước và áp dụng có chọn lọc khi chuyển mã tỉnh trong vùng giao hàng và địa chỉ cửa hàng | [Cấu hình vận chuyển](shipping-configuration.md) |
+| 2.0.2 | [x] | Trường Địa chỉ Việt Nam cho WPForms Lite, tìm kiếm không dấu trong component và thống kê thay đổi dataset trước khi cập nhật | [WPForms](wpforms.md), [so sánh dataset](dataset-change-summary.md) |
+| 2.0.3–2.0.4 | [x] | Giao diện quản trị tiếng Việt, màn hình Tổng quan, Thiết lập, Nâng cao và công tắc tích hợp | [Hướng dẫn sử dụng](huong-dan-su-dung.md), [changelog](../CHANGELOG.md) |
+| 2.0.5–2.0.6 | [x] | Bố cục responsive cho form, Classic Checkout và Checkout Block | [Bố cục form](form-layout.md), [bố cục checkout](checkout-layout.md) |
+| 2.0.7 | [x] | Checkout thu gọn, yêu cầu VAT tùy chọn, CSS frontend mặc định tắt. VAT trên Checkout Block cần WooCommerce 9.9 trở lên | [Checkout thu gọn và VAT](compact-checkout-vat.md) |
+| 2.0.8 | [x] | Đăng ký trường địa chỉ WPForms Lite tại `init` để tránh nạp bản dịch quá sớm | [Changelog](../CHANGELOG.md) |
+| 2.0.9 | [x] | Sửa cách thiết lập và kiểm tra việc chuyển locale tiếng Việt → tiếng Anh trong bộ kiểm thử quản trị | [Changelog](../CHANGELOG.md) |
 
-- [ ] Đọc file này, [README](../README.md), [architecture](architecture.md) và [Phase 12 validation](phase12-validation.md).
-- [ ] Chạy `git status --short` và `git log -12 --oneline`; kiểm tra có thay đổi/commit mới sau mốc ghi chú không.
-- [ ] Chọn **một mục tiêu cụ thể**: tiếp tục WPForms, hoàn thiện migration, hay chuẩn bị release. Không gom tất cả backlog vào một lần sửa.
-- [ ] Đọc source module sẽ sửa và API chính thức của dependency tại thời điểm quay lại; xác định minimum/latest tested mới bằng chứng thực tế.
-- [ ] Dựng WordPress/database dùng riêng cho test; cài plugin bản chính thức, chỉ dùng dữ liệu giả.
-- [ ] Tạo lại môi trường browser test theo [tests/README.md](../tests/README.md). Container/database kiểm thử Phase 12 đã được dọn; không giả định môi trường cũ còn tồn tại.
-- [ ] Chạy baseline liên quan trước khi sửa, ghi rõ lỗi có sẵn và lỗi mới.
-- [ ] Sau khi sửa: cập nhật docs/changelog/validation, review diff, chỉ commit phạm vi đã PASS. Push/release là quyết định riêng.
+## 3. Chuẩn bị cho đợt tiếp theo
 
-## 4. Ưu tiên tiếp theo: WPForms Adapter — chưa viết
+- [ ] Đối chiếu `git status` và `git log` với mốc bàn giao. Đọc [README](../README.md), [kiến trúc](architecture.md) và báo cáo kiểm thử của phần sẽ làm.
+- [ ] Dùng WordPress và database thử nghiệm với dữ liệu giả. Xem cách dựng môi trường PHP/REST/trình duyệt trong [hướng dẫn kiểm thử](../tests/README.md).
+- [ ] Ghi phiên bản dependency thực tế và chạy các bài kiểm thử liên quan trước khi sửa code. Ghi nhận riêng lỗi đã xuất hiện từ lần chạy đầu.
+- [ ] Khi có thay đổi code, cập nhật phiên bản plugin và changelog theo [AGENTS.md](../AGENTS.md). Đính kèm kết quả kiểm thử của đợt thay đổi vào tài liệu liên quan.
 
-Đây là hướng tiếp theo đã đề xuất ở cuối Phase 12. Cần chốt prompt/acceptance criteria trước khi implementation.
+## 4. WPForms Lite và phạm vi còn mở
 
-- [ ] Review API/source chính thức WPForms, phân biệt khả năng **Lite/Pro**, custom fields, builder, validation, entry và notification.
-- [ ] Xác nhận capability gate: có thể làm native Province/Ward field bằng API được hỗ trợ hay không. Nếu không thể, ghi limitation trước khi chọn giải pháp.
-- [ ] Xác định version requirements từ API thực tế và test; WPForms phải là dependency tùy chọn.
-- [ ] Thêm adapter riêng vào FormIntegrationRegistry; không thay core thành phụ thuộc WPForms.
-- [ ] Dùng canonical Province/Ward codes, explicit Province reference, nhiều form/group độc lập.
-- [ ] Reuse AddressService và shared AddressDataClient/frontend component; không tạo REST client, cache hoặc dataset riêng.
-- [ ] Server validation: scalar/array attack, unknown code, mismatch, required/optional, cấu hình sai và native inactive-field semantics.
-- [ ] Khảo sát entry/email formatter và native smart tags; giữ code nội bộ, resolve tên chuẩn phía server.
-- [ ] Xử lý lifecycle, reset, validation failure và race qua cơ chế chính thức; assets chỉ tải khi cần.
-- [ ] Test WPForms absent/unsupported, builder save/reload, submit/entry/email, offline provider calls = 0.
-- [ ] Test cùng CF7 + Fluent Forms + shortcode và rerun các regression hiện có.
-- [ ] Viết tài liệu hỗ trợ/version/giới hạn và báo cáo validation của phase mới.
+- [x] Có trường gốc **Địa chỉ Việt Nam** từ 2.0.2, hỗ trợ WPForms Lite 2.0.3.1 trở lên. Mỗi trường là một nhóm tỉnh/phường độc lập, dùng chung AddressComponent, REST v1 và AddressService.
+- [x] Máy chủ xác thực cặp mã tỉnh/phường. Thông báo dùng tên dễ đọc, dữ liệu xử lý giữ mã chuẩn. Báo cáo có 22 ca tích hợp và kiểm tra trên builder, gửi form non-AJAX, notification và mobile. [Phạm vi và kiểm thử WPForms](wpforms.md).
+- [ ] Chứng nhận AJAX submit và form chèn động/popup theo từng tình huống sử dụng.
+- [ ] Chứng nhận WPForms Pro khi có nhu cầu và môi trường kiểm thử, gồm conditional logic, conversational, repeater, lưu entry và export.
 
 ## 5. Chức năng khác chưa implement
 
-Các mục dưới đây là backlog đã được nhắc đến, **chưa có adapter/module hoàn chỉnh**. Thứ tự sau WPForms cần quyết định lại; không tự gán số phase.
+Các mục dưới đây là hướng mở rộng khi có nhu cầu thực tế.
 
 ### 5.1. Form integrations — mở rộng tùy chọn
 
@@ -177,22 +160,60 @@ Không đánh dấu các mục này là “chưa code module”. Implementation 
 - [ ] Chạy lại supported WordPress/PHP/Woo/form-plugin matrix tại thời điểm tiếp tục; kiểm tra cả dependency absent/unsupported.
 - [ ] Kiểm tra concurrency/lease recovery và dataset sync trên hạ tầng giống môi trường phát hành.
 
-## 9. Checklist trước khi phát hành 2.0.0
+## 9. Checklist xác minh gói cài và các bản vá
 
-Đây là **release gate cần rà/chốt**, không khẳng định mọi mục dưới đây đều thiếu hoàn toàn.
+Ưu tiên đóng gói và kiểm thử các tính năng đã ghi trong changelog. Các adapter tùy chọn và phần migration mở rộng tiếp tục theo nhu cầu riêng.
 
-- [ ] Chốt scope release: có thể phát hành các module đã PASS mà không cần đợi mọi adapter trong backlog.
-- [ ] Rà requirements và tested versions; kiểm tra API/deprecation mới qua nguồn chính thức.
-- [ ] Rà tất cả docs để bỏ câu trạng thái cũ/mâu thuẫn; không sửa báo cáo validation lịch sử thành kết quả mới.
-- [ ] Chốt data retention/uninstall policy. Hiện deactivate/uninstall giữ persistent data; chưa có opt-in cleanup. Chỉ implement cleanup nếu đã thống nhất, không xóa dữ liệu tự động.
-- [ ] Rà translation coverage/textdomain và accessibility của các luồng sẽ phát hành.
-- [ ] Rà security/capability/nonce, input arrays, escaping, logs/PII và dependency isolation của diff release.
-- [ ] Build ZIP tự chứa source/autoload và dataset/manifest cần thiết; không yêu cầu người dùng chạy Composer/npm.
-- [ ] Loại secrets, logs, temp WP/DB, downloaded plugins, mail dumps, browser profiles và node_modules khỏi ZIP/repository.
-- [ ] Test install ZIP sạch, upgrade từ bản cũ, activate → deactivate → activate, giữ đúng entrypoint/folder identity.
-- [ ] Chạy regression PHP/REST/browser tương ứng phạm vi release; kiểm tra WP_DEBUG và console.
-- [ ] Cập nhật CHANGELOG/version/release notes theo những gì thực sự phát hành. Chưa tự bump version chỉ vì thêm ghi chú này.
-- [ ] Commit khi PASS; push/tag/publish chỉ khi có yêu cầu riêng.
+- [ ] Rà yêu cầu cài đặt, phiên bản dependency dùng để kiểm thử, bản dịch, khả năng truy cập và các luồng quản trị thuộc phạm vi 2.0.7.
+- [ ] Rà phân quyền, nonce, xác thực đầu vào và dữ liệu cá nhân trong log. Đối chiếu hành vi giữ dữ liệu khi ngừng kích hoạt hoặc gỡ plugin với [ghi chú nâng cấp](../README.md#nâng-cấp).
+- [x] Đóng gói 117 file cài đặt, gồm entrypoint, code, assets, bản dịch, dataset và manifest. Đã đối chiếu phiên bản trong ZIP và checksum dataset.
+- [x] Cài mới từ ZIP, ngừng kích hoạt rồi kích hoạt lại trên WordPress thử nghiệm. Bốn route REST v1 tra cứu được dữ liệu local với 0 yêu cầu HTTP ra ngoài.
+- [x] Nâng cấp từ 2.0.4 lên 2.0.7 trên bản cài riêng. Header, `VNAP_VERSION` và `vnap_version` đều là `2.0.7`. Địa chỉ khách hàng, đơn cũ, vùng và phí vận chuyển, cài đặt và dataset thử nghiệm giữ nguyên.
+- [x] Cài lại ZIP 2.0.7 trên `localhost:8080`. Đối chiếu ba giá trị phiên bản, SHA-256 từng file và dữ liệu trước/sau. Bốn endpoint REST đều trả HTTP 200.
+- [x] Chạy lại 18 đối chiếu REST v1 và 25 ca kiểm thử PHP cho CSS, checkout thu gọn và VAT ở Classic/Block.
+- [x] Chạy lại Classic, Checkout Block và gửi form có trường địa chỉ bằng Chromium. Đã đối chiếu đơn trong database QA, nội dung mail được chặn, console trình duyệt và log `WP_DEBUG`.
+- [ ] Push, tag và publish theo quyết định phát hành riêng.
+
+### Kết quả ngày 30/11/2026
+
+- `vn-address-pro-2.0.7.zip` có SHA-256 `3e19c991f6a5cd23ddad2494a3b216a0c26181c564cd9d04e5912266a9c06d4f`.
+- WordPress thử nghiệm dùng bản 7.1.4 và PHP 8.3.36. Site nâng cấp dùng WooCommerce 11.2.1 với một đơn thử lưu theo cơ chế legacy. `localhost:8080` dùng WordPress 7.1.3, PHP 8.3.36 và WooCommerce 11.2.1. Kiểm tra trên 8080 ghi nhận 34 tỉnh/thành và 3.321 phường/xã/đặc khu; tại thời điểm thử không có bản ghi địa chỉ đơn hoặc vùng giao hàng để đối chiếu tại site này.
+- Lần cài lại đầu tiên trên 8080 gặp lỗi quyền ghi. Đã sao lưu và chuyển quyền sở hữu riêng thư mục VN Address Pro về `www-data`, rồi cài lại thành công. Cảnh báo WordPress về nạp bản dịch `vn-address-pro` quá sớm xuất hiện cả trước và sau khi cài. Bộ test QA WooCommerce cũng ghi nhận cảnh báo khi đọc mã vùng giao hàng cũ `HCM` trong dữ liệu giả.
+
+### Kết quả kiểm thử trình duyệt ngày 30/11/2026
+
+Kiểm thử đúng gói ZIP 2.0.7 trên hai site Docker riêng, dùng WordPress 7.1.4, PHP 8.3.36 và Chromium qua Playwright 1.64.0. Dữ liệu khách hàng, đơn hàng và thông báo đều là dữ liệu giả.
+
+| Luồng | Kết quả | Đối chiếu |
+| --- | --- | --- |
+| WooCommerce Classic 11.2.1 | 20 ca đạt | Đơn COD khách vãng lai #19 đến trang cảm ơn. Địa chỉ theo định dạng WooCommerce có tên phường dễ đọc. Database lưu mã tỉnh/phường thanh toán `79/26882` và giao hàng `1/4`. Đặt lại thành công sau lỗi thanh toán giả lập. |
+| WooCommerce Checkout Block 11.2.1 | 29 ca đạt | Bốn đơn Store API #22, #24, #25, #26 được ghi nhận, gồm khách vãng lai, tạo tài khoản sau khi thử lại thanh toán, khách quay lại và đơn hàng ảo. Đã đối chiếu mã địa chỉ và xác nhận đơn hàng ảo chỉ lưu mã thanh toán. |
+| Contact Form 7 6.2.5 | 23 ca đạt | Gửi AJAX thành công sau khi sửa email thử không hợp lệ. Mail và Mail (2) chứa tên địa chỉ dễ đọc và mã chuẩn; cả hai được chặn trong QA. Form xóa lựa chọn cũ sau khi gửi thành công. |
+
+Browser không có lỗi console ngoài lỗi thanh toán giả lập đã được kiểm tra riêng. Lượt kiểm thử checkout không gọi provider địa chỉ bên ngoài. PHP không ghi log `WP_DEBUG` trong các lượt chạy trên trình duyệt QA. Các đơn và lần gửi form thuộc site QA; `localhost:8080` được dùng cho đợt kiểm chứng cài gói trước đó.
+
+### Kết quả bản vá 2.0.8 ngày 30/11/2026
+
+- [x] Tái hiện cảnh báo trên 8080 với WPForms Lite 2.0.4. Stack trace trỏ đến `AddressField::init()` gọi dịch nhãn khi adapter tạo field tại `plugins_loaded`. Bản vá chuyển việc tạo field sang `init` ưu tiên 5, sau đăng ký text domain và trước khi WPForms nạp các trường mặc định.
+- [x] Thêm kiểm thử bootstrap. Bắt được lỗi trên 2.0.7. Bản 2.0.8 đạt 22 ca tích hợp WPForms Lite, kiểm tra khi thiếu WPForms, 18 đối chiếu REST v1, tra cứu offline, kiểm thử vòng đời và kiểm tra cú pháp PHP.
+- [x] Dùng Chromium trên QA để xác nhận trình dựng WPForms có trường Địa chỉ Việt Nam, gửi form non-AJAX thành công, mã tỉnh/phường được xử lý đúng và thông báo có tên dễ đọc. Email được chặn trong QA.
+- [x] Cài `vn-address-pro-2.0.8.zip` trên 8080 và đối chiếu cả 117 file. Header, `VNAP_VERSION` và `vnap_version` đều là `2.0.8`. Số lần cảnh báo của text domain `vn-address-pro` trong phép thử bootstrap giảm từ 1 xuống 0. Trên locale `vi`, nhãn Tổng quan dịch đúng và trường WPForms đã đăng ký.
+- [x] Bốn endpoint REST v1 ở 8080 đều trả HTTP 200. Dataset, địa chỉ khách hàng và cấu hình đã đối chiếu trước/sau đều khớp. Gói ZIP có SHA-256 `5c0851bd081a4945b93b25c1f8bf9119ce9590163645fb1aa421aaef2db47bac`.
+
+### Kết quả bản vá kiểm thử 2.0.9 ngày 30/11/2026
+
+- [x] Tái hiện lỗi trong `Admin/PresentationTest.php`. Ca cũ nạp catalog `vi` trong khi locale request vẫn là `en_US`. Vì request đã ở `en_US`, `switch_to_locale( 'en_US' )` trả về `false` và nhãn vẫn là **Tổng quan**.
+- [x] Thiết lập locale tiếng Việt cho riêng request kiểm thử, xác nhận WordPress chuyển sang `en_US` và trả về nhãn **General**, rồi khôi phục locale ban đầu. Đã đối chiếu nhãn trước/sau trong cùng tiến trình trên hai site QA.
+- [x] `PresentationTest.php` đạt 14/14 trên cả hai site dùng WordPress 7.1.4 và PHP 8.3.36. Một site bắt đầu ở `en_US` với catalog đi kèm plugin, một site bắt đầu ở `vi` có gói ngôn ngữ WordPress. `SimplifiedSettingsTest.php` đạt 26/26 trên site có WooCommerce. Bộ kiểm thử Foundation và 22 ca WPForms Lite cũng đạt.
+- [x] Cập nhật header và changelog lên 2.0.9 theo quy ước repo. Đợt thay đổi 2.0.9 sửa mã kiểm thử quản trị.
+
+### Xác minh gói cài 2.0.9 trên localhost:8080
+
+- [x] Đóng gói `vn-address-pro-2.0.9.zip` với 117 file, kiểm tra header và checksum bộ dữ liệu. SHA-256 của ZIP là `a0c5f40e489ca3f7053202fc516aa7300a8c3980cb481ac4e5adbd55c34b0e4e`.
+- [x] Sao lưu thư mục plugin, nâng cấp 2.0.8 → 2.0.9 trên WordPress 7.1.3, PHP 8.3.36 và WooCommerce 11.2.1. Plugin hoạt động, cả 117 file khớp với ZIP, header, `VNAP_VERSION` và `vnap_version` đều là `2.0.9`.
+- [x] Gọi HTTP trực tiếp đến bốn endpoint REST v1. `/health`, `/provinces`, `/wards?province_code=79` và `/province/79` đều trả HTTP 200. `/health` vẫn báo phiên bản hợp đồng `1.0.0`, mô hình hai cấp.
+- [x] Đối chiếu dataset, dữ liệu địa chỉ khách hàng và cấu hình đã lưu trước/sau. Dataset vẫn ở phiên bản `20261021034454` với 34 tỉnh/thành phố và 3.321 phường/xã/đặc khu. Phép kiểm tra bootstrap ghi nhận 0 cảnh báo nạp bản dịch sớm của `vn-address-pro`.
+- [x] Cập nhật [README](../README.md) với giới thiệu, yêu cầu, cài đặt, WooCommerce, biểu mẫu, shortcode/PHP, REST v1 và quy trình xử lý dữ liệu cũ.
 
 ## 10. Những contract phải giữ khi tiếp tục
 
@@ -206,6 +227,7 @@ Không đánh dấu các mục này là “chưa code module”. Implementation 
 - [x] Healthy local dataset → không gọi remote provider; không preload toàn bộ Ward lên frontend.
 - [x] Shared AddressService/client/lifecycle; không duplicate validation/provider/cache cho mỗi adapter.
 - [x] Account edit không sửa đơn cũ; order edit không sửa địa chỉ customer; migration phải explicit preview/apply.
+- [x] Giữ phiên bản REST v1, schema database và dataset độc lập với phiên bản plugin.
 - [x] Namespace `Tunlamweb\VNAddressPro`, prefix `vnap_`, CSS `.vnap-`, JS `VNAddressPro`, text domain `vn-address-pro`.
 - [x] Không hard-code website/domain/theme/store/shipping/payment/form cụ thể trong core.
 
@@ -225,32 +247,18 @@ REST fixture SHA-256 ở mốc Phase 12:
 | Local/remote lookup | `src/Repository/`, `src/Contracts/`, `src/Providers/`, `src/Cache/`, `src/Http/` |
 | Dataset install/sync/admin | `src/Data/`, `src/Database/`, `src/Sync/`, `src/Admin/`, `data/`, `tools/build-dataset.php` |
 | Shared frontend | `src/Frontend/`, `assets/js/address-data-client.js`, `assets/js/vn-address.js` |
-| Thêm form adapter | `src/Integrations/Forms/Contracts/`, `FormIntegrationRegistry.php`, adapters `ContactForm7/` và `FluentForms/` |
+| Form integrations | `src/Integrations/Forms/`, các adapter `ContactForm7/`, `FluentForms/` và `WPForms/` |
 | Woo Classic/Block/account/admin | `src/Integrations/WooCommerce/` và các submodules |
 | Migration/rollback foundation | `src/Migration/`, `docs/legacy-migration.md`, `docs/address-normalization.md` |
 | Test setup/lệnh chạy | `tests/README.md`, các `docs/phase*-validation.md` |
 
-## 12. Prompt gợi ý khi quay lại
+## 12. Bước tiếp theo đề xuất
 
-```text
-Tôi tiếp tục dự án VN Address Pro đang tạm ngưng sau Phase 12.
-
-Đọc docs/development-checklist.md, README.md, docs/architecture.md,
-docs/phase12-validation.md và source liên quan trước khi sửa.
-Kiểm tra git status/log để xác định trạng thái thực tế mới nhất.
-
-Mục tiêu lần này: [điền một mục checklist hoặc gửi prompt Phase 13].
-
-Không triển khai lại Phase 1–12, không tự mở rộng sang các backlog khác.
-Giữ REST v1/legacy compatibility và canonical Province/Ward contract.
-Dựng môi trường test dùng riêng, không dùng dữ liệu khách hàng thật.
-Kiểm thử trước/sau, cập nhật checklist và báo cáo rõ phần còn thiếu.
-Không push/tag/release nếu chưa có yêu cầu riêng.
-```
+**Chốt phạm vi phát hành.** Dùng gói 2.0.9 và SHA-256 ghi ở mục 9 để đối chiếu khi phát hành.
 
 ## 13. Cách cập nhật ghi chú về sau
 
-- Khi xong một mục, tick checkbox và ghi commit + báo cáo validation tương ứng.
-- Nếu chỉ mới có implementation mà test chưa đủ, giữ mục kiểm thử ở trạng thái chưa xong.
-- Nếu đổi scope/version requirements, sửa phần “Đọc nhanh” và tài liệu module, giữ nguyên lịch sử test cũ.
-- Khi có phiên bản phát hành thật, cập nhật mốc Unreleased và release notes theo kết quả thực tế.
+- Khi xong một mục, đánh dấu checkbox và ghi commit hoặc báo cáo kiểm thử tương ứng.
+- Giữ mục xác minh mở cho đến khi có kết quả trên môi trường phù hợp.
+- Khi phạm vi hỗ trợ thay đổi, cập nhật phần “Đọc nhanh” và tài liệu module. Giữ nguyên báo cáo của các đợt kiểm thử trước.
+- Khi phát hành, ghi phiên bản, gói đã xác minh và đường dẫn release trong ghi chú bàn giao.
